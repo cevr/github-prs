@@ -1,17 +1,10 @@
 import { For, Show } from "solid-js"
-import { dynamic } from "@solidjs/web"
 import type { JSX } from "@solidjs/web"
 import type { PRCollectionItem, PRCollectionStack } from "@/lib/pr-collection"
-import type { Stage } from "@/lib/pr-status"
 import { FoldSection } from "./fold-section"
 import { StackIcon } from "./icons"
-import { STAGE, TONE_TEXT } from "./stage"
-
-function StageIcon(props: { readonly stage: Stage; readonly class?: string }) {
-  const look = () => STAGE[props.stage]
-  const Icon = dynamic(() => look().Icon)
-  return <Icon class={[props.class, TONE_TEXT[look().tone]]} />
-}
+import { STAGE } from "./stage"
+import { StageIcon, StageTally } from "./stage-tally"
 
 function StageNode(props: { readonly item: PRCollectionItem }) {
   return (
@@ -22,17 +15,6 @@ function StageNode(props: { readonly item: PRCollectionItem }) {
       class="absolute top-3 left-1/2 grid -translate-x-1/2 place-items-center bg-canvas py-0.5"
     >
       <StageIcon stage={props.item.stage} class="size-3" />
-    </span>
-  )
-}
-
-function TallyMark(props: { readonly stage: Stage; readonly count: number }) {
-  const label = () => `${STAGE[props.stage].title}: ${props.count}`
-  return (
-    <span title={label()} class="flex items-center gap-0.5 tabular-nums">
-      <StageIcon stage={props.stage} class="size-3" />
-      <span aria-hidden="true">{props.count}</span>
-      <span class="sr-only">, {label()}</span>
     </span>
   )
 }
@@ -75,11 +57,7 @@ export function PRStack(props: PRStackProps) {
                 </Show>
               </span>
             </span>
-            <span class="ml-auto flex shrink-0 items-center gap-2">
-              <For each={props.stack.tally} keyed={(mark) => mark.stage}>
-                {(mark) => <TallyMark stage={mark().stage} count={mark().count} />}
-              </For>
-            </span>
+            <StageTally tally={props.stack.tally} class="ml-auto" />
           </span>
         </span>
       </FoldSection.Subheading>

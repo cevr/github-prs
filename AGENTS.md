@@ -35,7 +35,8 @@ src/
 │   ├── sidepanel.tsx        # Composition: TrackerProvider → Header, Tabs, PRList
 │   ├── tracker.tsx          # Context: state (snapshot) + actions (refresh, markSeen, openSettings)
 │   ├── lib/folds.ts         # Folded repositories, sections and stacks, in the panel's localStorage
-│   └── components/          # Tabs.*, PRRow.* (AuthoredRow, ReviewRow), FoldSection.*, PRSection, PRRepository, PRStack, Avatar, icons
+│   ├── lib/layout.ts        # The shell and its one scroll container (the list)
+│   └── components/          # Tabs.*, PRRow.* (AuthoredRow, ReviewRow), FoldSection.*, PRSection, PRRepository, PRStack, StageTally, Avatar, icons
 ├── options/                 # Settings page
 └── testing/pr-fixture.ts    # PR builders for tests
 store/fixtures/chrome-mock.js  # Chrome stand-in for rendering pages outside Chrome
@@ -44,7 +45,7 @@ store/fixtures/chrome-mock.js  # Chrome stand-in for rendering pages outside Chr
 ## Architecture
 
 - **Background** polls on an alarm and on demand. `GitHubPRSource` runs three searches: authored, review-requested and assigned, both review searches excluding the user's own pull requests.
-- **PR Collection** sorts one perspective into stages (`lib/pr-status.ts`); the side panel renders a group per repository, the most recently active first; inside it, each stack as its own section first (heading: first pull request's title, size, base branch, count per stage), then a section per stage for the rest. All three fold through `FoldSection.*`.
+- **PR Collection** sorts one perspective into stages (`lib/pr-status.ts`); the side panel renders a group per repository, the most recently active first; inside it, each stack as its own section first (heading: first pull request's title, size, base branch, count per stage), then a section per stage for the rest. All three fold through `FoldSection.*`. A repository's heading and a stack's both count their pull requests per stage with `tallyOf` and show it through `StageTally`.
 - **Side panel** refreshes once each time it opens (`use-pr-snapshot.ts`), showing the saved snapshot meanwhile.
 - **Side panel** parts read state and actions from `TrackerContext`; compound parts (`Tabs.*`, `PRRow.*`) compose the two row variants instead of boolean props.
 - **Message actions**: `checkNow`, `markPRViewed`, `updateSettings`, `prSnapshotChanged`, `setupNeeded`
