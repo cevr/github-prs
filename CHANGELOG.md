@@ -1,5 +1,15 @@
 # github-prs
 
+## 1.6.0
+
+### Minor Changes
+
+- [#8](https://github.com/cevr/github-prs/pull/8) [`e08acaf`](https://github.com/cevr/github-prs/commit/e08acaf54d0ad5bd86b338c08074832e036b0349) Thanks [@cevr](https://github.com/cevr)! - Count each repository's pull requests by status on its heading: how many have changes requested, are approved, reviewed, wait for review or are drafts, with the same icons a stack's heading uses. A folded repository still shows where its pull requests stand.
+
+### Patch Changes
+
+- [#8](https://github.com/cevr/github-prs/pull/8) [`e08acaf`](https://github.com/cevr/github-prs/commit/e08acaf54d0ad5bd86b338c08074832e036b0349) Thanks [@cevr](https://github.com/cevr)! - Give the side panel one scroll bar. The page under the list no longer scrolls on its own, so only the list scrolls, under the header and tabs.
+
 ## 1.5.0
 
 ### Minor Changes
