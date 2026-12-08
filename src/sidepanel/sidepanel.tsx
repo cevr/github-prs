@@ -28,6 +28,7 @@ import { Tabs } from "./components/tabs"
 import { createFolds } from "./lib/folds"
 import type { Folds } from "./lib/folds"
 import { setupKeyboardNav } from "./lib/keyboard"
+import { SCROLLER, SHELL } from "./lib/layout"
 import { TrackerProvider, useTracker } from "./tracker"
 
 const PERSPECTIVES: readonly Perspective[] = ["authored", "reviewing"]
@@ -89,6 +90,7 @@ function PRList(props: {
           <PRRepository
             repository={group().repository}
             count={group().count}
+            tally={group().tally}
             unseen={group().unseen}
             collapsed={props.folds.isRepositoryFolded(props.perspective, group().repository)}
             onToggle={() => props.folds.toggleRepository(props.perspective, group().repository)}
@@ -176,7 +178,7 @@ function Tracker(props: { readonly snapshot: CachedPRSnapshot; readonly sync: Sy
         </Tabs.List>
         <For each={PERSPECTIVES}>
           {(value) => (
-            <Tabs.Panel value={value} class="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+            <Tabs.Panel value={value} class={SCROLLER}>
               <PRList
                 perspective={value}
                 collection={collections()[value]}
@@ -250,7 +252,7 @@ export function SidePanel() {
         actions: { refresh, markSeen, openSettings: () => void chrome.runtime.openOptionsPage() },
       }}
     >
-      <div class="flex h-screen flex-col bg-canvas text-fg">
+      <div class={SHELL}>
         <Errored
           fallback={(error) => (
             <p role="alert" class="m-0 px-6 py-14 text-center text-sm text-danger">

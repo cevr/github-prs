@@ -13,12 +13,15 @@ export interface PRCollectionItem {
   readonly newComment: boolean
 }
 
+/** How many pull requests sit at each Stage, in the perspective's order, Stages with none left out. */
+export type StageTally = readonly { readonly stage: Stage; readonly count: number }[]
+
 export interface PRCollectionStack {
   readonly key: string
   readonly items: readonly PRCollectionItem[]
   readonly first: PRCollectionItem
   readonly base: string | undefined
-  readonly tally: readonly { readonly stage: Stage; readonly count: number }[]
+  readonly tally: StageTally
   readonly unseen: number
 }
 
@@ -32,6 +35,7 @@ export interface PRCollectionRepository {
   readonly repository: string
   readonly stacks: readonly PRCollectionStack[]
   readonly sections: readonly PRCollectionSection[]
+  readonly tally: StageTally
   readonly count: number
   readonly unseen: number
 }
@@ -53,7 +57,11 @@ function hasNewComment(pr: PR, seen: Readonly<SeenPRs>, viewer: string): boolean
   return !seenAt || parseEpochMillis(pr.lastComment.at) > parseEpochMillis(seenAt)
 }
 
-function tallyOf(items: readonly PRCollectionItem[], order: readonly Stage[]) {
+/** The one count of pull requests per Stage, shared by a stack's heading and a repository's. */
+export function tallyOf(
+  items: readonly { readonly stage: Stage }[],
+  order: readonly Stage[],
+): StageTally {
   const tally: Array<{ readonly stage: Stage; readonly count: number }> = []
   for (const stage of order) {
     const count = items.filter((item) => item.stage === stage).length
@@ -113,6 +121,7 @@ function repositoryOf(
     repository,
     stacks: stacks.toSorted((a, b) => urgency(a) - urgency(b) || newest(b.items) - newest(a.items)),
     sections,
+    tally: tallyOf(items, order),
     count: items.length,
     unseen: unseenIn(items),
   }
